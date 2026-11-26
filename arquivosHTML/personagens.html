@@ -1,11 +1,250 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
+
+    <!-- Faz o site se adaptar à largura da tela -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+
+    <title>Personagens | Biblioteca Mágica</title>
+
+    <!-- Importa o Bootstrap para utilizar seus componentes e classes -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
 </head>
+
 <body>
-    
+
+    <!-- NAVBAR: menu de navegação do site -->
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container">
+
+            <!-- Nome do projeto, com link para a página inicial -->
+            <a class="navbar-brand" href="Main.html">
+                Biblioteca Mágica
+            </a>
+
+            <!-- Botão que aparece quando a tela é pequena -->
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#menuNavegacao"
+                aria-controls="menuNavegacao"
+                aria-expanded="false"
+                aria-label="Abrir menu"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Links do menu -->
+            <div class="collapse navbar-collapse" id="menuNavegacao">
+                <ul class="navbar-nav ms-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="Main.html">Início</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link active"
+                           aria-current="page"
+                           href="personagens.html?secao=characters">
+                            Personagens
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="criaturas.html?secao=creatures">
+                            Criaturas
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="feiticos.html?secao=spells">
+                            Feitiços
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="pocoes.html?secao=potions">
+                            Poções
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="livros.html?secao=books">
+                            Livros
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="filmes.html?secao=movies">
+                            Filmes
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+
+        </div>
+    </nav>
+
+
+    <!-- CONTEÚDO PRINCIPAL DA PÁGINA -->
+    <main class="container py-5">
+
+        <!-- Título e descrição preenchidos pelo app.js -->
+        <div class="text-center mb-4">
+
+            <h1 id="titulo">Personagens</h1>
+
+            <p id="descricao" class="lead">
+                Explore os personagens do universo de Harry Potter.
+            </p>
+
+        </div>
+
+
+        <!-- CAMPO DE PESQUISA -->
+        <div class="row justify-content-center mb-4">
+
+            <div class="col-12 col-md-8 col-lg-6">
+
+                <label for="pesquisa" class="form-label">
+                    Pesquisar personagem
+                </label>
+
+                <input
+                    type="search"
+                    class="form-control"
+                    id="pesquisa"
+                    placeholder="Digite o nome de um personagem..."
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- MENSAGEM DE CARREGAMENTO -->
+        <div
+            id="carregando"
+            class="text-center my-4"
+            role="status"
+        >
+            <div class="spinner-border" aria-hidden="true"></div>
+
+            <p class="mt-2">Carregando personagens...</p>
+        </div>
+
+
+        <!-- MENSAGEM DE ERRO OU DE PESQUISA SEM RESULTADOS -->
+        <div
+            id="mensagem"
+            class="alert alert-info d-none"
+            role="alert"
+        ></div>
+
+
+        <!-- CATÁLOGO: o JavaScript vai inserir os cards aqui -->
+        <div
+            id="catalogo"
+            class="row g-4"
+        ></div>
+
+
+        <!-- PAGINAÇÃO -->
+        <nav
+            class="mt-4"
+            aria-label="Navegação entre páginas"
+        >
+            <ul
+                id="paginacao"
+                class="pagination justify-content-center"
+            ></ul>
+        </nav>
+
+    </main>
+
+
+    <!-- MODAL: exibe os detalhes completos de um personagem -->
+    <div
+        class="modal fade"
+        id="modalDetalhes"
+        tabindex="-1"
+        aria-labelledby="modalTitulo"
+        aria-hidden="true"
+    >
+
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <!-- Cabeçalho do modal -->
+                <div class="modal-header">
+
+                    <h2 class="modal-title fs-5" id="modalTitulo">
+                        Detalhes do personagem
+                    </h2>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Fechar"
+                    ></button>
+
+                </div>
+
+                <!-- Os dados do personagem serão inseridos aqui -->
+                <div class="modal-body" id="modalCorpo"></div>
+
+                <!-- Rodapé do modal -->
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Fechar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- RODAPÉ -->
+    <footer class="container text-center py-4">
+
+        <p class="text-body-secondary">
+            Biblioteca Mágica - Projeto acadêmico sobre o universo de Harry Potter.
+        </p>
+
+    </footer>
+
+
+    <!-- Bootstrap: necessário para o funcionamento do menu e do modal -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Arquivos JavaScript do projeto -->
+    <script src="cache.js"></script>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+
 </body>
 </html>
