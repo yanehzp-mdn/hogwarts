@@ -50,12 +50,6 @@ async function buscarDados(secao, forcarAtualizacao = false) {
         // Loop que percorre todas as páginas da API (caso tenha paginação)
         // Exemplo: se a API tem 300 personagens e cada página mostra 100,
         // serão 3 páginas. Este loop busca todas automaticamente.
-        // Limite de páginas por segurança e performance:
-        // - Livros (1 pág), Filmes (1 pág), Poções (2 págs), Criaturas (2 págs), Feitiços (4 págs) são 100% carregados.
-        // - Personagens possui mais de 5.400 registros na API; buscar 3 páginas (300 personagens)
-        //   garante carregamento veloz (menos de 2 segundos) e não estoura o limite de memória do localStorage.
-        const limitePaginas = secao === "characters" ? 3 : 6;
-
         do {
             // Monta a URL de consulta (ex: https://hogwarts-api.com/api/characters?page=1&page_size=100)
             const url = `${API_URL}/${secao}?page=${pagina}&page_size=100`;
@@ -87,7 +81,8 @@ async function buscarDados(secao, forcarAtualizacao = false) {
 
             pagina++; // Avança para a próxima página
 
-        } while (pagina <= totalPaginas && pagina <= limitePaginas);
+        } while (pagina <= totalPaginas && pagina <= 15);
+        // O limite de 15 é uma segurança para não ficar em loop infinito
 
         // ---- PASSO 3: Salvar todos os itens no localStorage ----
         Cache.salvar(chave, todosOsItens);

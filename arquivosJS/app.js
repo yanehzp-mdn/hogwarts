@@ -7,8 +7,9 @@
 //   2. Pede os dados para o api.js (que verifica o cache antes)
 //   3. Monta os cards do Bootstrap na tela com as informações resumidas
 //   4. Filtra os cards em tempo real quando o usuário digita na busca
-//   5. Abre o modal com os detalhes completos ao clicar em "Ver detalhes"
-//   6. Permite forçar atualização dos dados pelo botão "Atualizar"
+//   5. Divide os cards em páginas (12 por vez) e monta a barra de paginação
+//   6. Abre o modal com os detalhes completos ao clicar em "Ver detalhes"
+//   7. Permite forçar atualização dos dados pelo botão "Atualizar"
 //
 // COMO A BUSCA FUNCIONA (importante para a apresentação):
 //   - Quando a página carrega, TODOS os itens da categoria são baixados
@@ -16,6 +17,12 @@
 //   - Quando o usuário digita no campo de pesquisa, o JavaScript filtra
 //     esse array local usando .filter() — NÃO faz nova requisição à API!
 //   - Isso é o que o professor chama de "cache como fonte de dados".
+//
+// COMO A PAGINAÇÃO FUNCIONA:
+//   - O array filtrado (dadosFiltrados) tem TODOS os resultados da busca.
+//   - Só uma "fatia" dele é desenhada por vez, usando .slice().
+//   - Exemplo: página 2 com 12 itens por página → slice(12, 24).
+//   - Assim a tela nunca tem mais de 12 cards, mesmo com milhares de itens.
 //
 // COMO A RESPONSIVIDADE DOS CARDS FUNCIONA (Forma B):
 //   - No HTML, o container dos cards tem a classe:
@@ -39,10 +46,15 @@ const categorias = {
     movies: "Filmes"
 };
 
+// Quantos cards aparecem em cada página
+// (12 combina bem com a grade: 12 é divisível por 1, 2 e 3 colunas)
+const ITENS_POR_PAGINA = 12;
+
 // --- Variáveis globais de controle ---
 let secaoAtual = "";         // Qual seção está aberta agora (ex: "characters")
 let todosOsDados = [];       // Array com TODOS os itens baixados da API/cache
 let dadosFiltrados = [];     // Array com os itens que passaram no filtro de busca
+let paginaAtual = 1;         // Número da página de cards que está sendo exibida
 let modal = null;            // Referência ao componente Modal do Bootstrap
 
 
@@ -122,11 +134,13 @@ async function carregar(forcarAtualizacao = false) {
     const carregando = document.getElementById("carregando"); // Spinner de loading
     const catalogo = document.getElementById("catalogo");     // Div onde ficam os cards
     const mensagem = document.getElementById("mensagem");     // Div de mensagens/alertas
+    const paginacao = document.getElementById("paginacao");   // Barra de paginação
 
     // Mostra o spinner de carregamento e esconde mensagens anteriores
     if (carregando) carregando.classList.remove("d-none");
     if (mensagem) mensagem.classList.add("d-none");
     if (catalogo) catalogo.innerHTML = ""; // Limpa os cards antigos
+    if (paginacao) paginacao.innerHTML = ""; // Limpa a paginação antiga
 
     try {
 
@@ -135,6 +149,9 @@ async function carregar(forcarAtualizacao = false) {
 
         // Faz uma cópia do array completo para usar no filtro
         dadosFiltrados = [...todosOsDados];
+
+        // Sempre volta para a primeira página quando os dados são recarregados
+        paginaAtual = 1;
 
         // Esconde o spinner de carregamento
         if (carregando) carregando.classList.add("d-none");
@@ -146,7 +163,7 @@ async function carregar(forcarAtualizacao = false) {
         if (termoAtual) {
             filtrarEExibir(termoAtual);
         } else {
-            // Se não tem busca ativa, mostra todos os itens
+            // Se não tem busca ativa, mostra todos os itens (página 1)
             renderizarCatalogo(dadosFiltrados);
         }
 
@@ -161,6 +178,7 @@ async function carregar(forcarAtualizacao = false) {
             mensagem.classList.remove("d-none");
         }
 
+        // O erro real aparece no Console (F12) — é aqui que se descobre a causa
         console.error("Erro no carregamento:", erro);
     }
 
@@ -189,6 +207,9 @@ function filtrarEExibir(termo) {
         });
     }
 
+    // Toda nova busca começa na primeira página dos resultados
+    paginaAtual = 1;
+
     // Redesenha os cards na tela com os itens filtrados
     renderizarCatalogo(dadosFiltrados);
 
@@ -196,13 +217,14 @@ function filtrarEExibir(termo) {
 
 
 // ============================================================
-// RENDERIZAR CATÁLOGO — Desenha os cards na tela
+// RENDERIZAR CATÁLOGO — Desenha os cards da página atual
 // ============================================================
-// Recebe um array de itens e cria um card do Bootstrap para cada um.
+// Recebe o array completo (já filtrado), recorta só a fatia da
+// página atual e cria um card do Bootstrap para cada item dela.
 // Se o array estiver vazio, mostra a mensagem "Nenhum resultado encontrado".
 //
 // Parâmetro:
-//   lista → array de itens a serem exibidos
+//   lista → array de itens (todos os resultados, não só os da página)
 function renderizarCatalogo(lista) {
 
     const catalogo = document.getElementById("catalogo");   // Container dos cards
@@ -230,10 +252,117 @@ function renderizarCatalogo(lista) {
         mensagem.classList.add("d-none");
     }
 
-    // Para cada item da lista, cria um card e adiciona na tela
-    lista.forEach(item => {
+    // Calcula quantas páginas existem (arredonda para cima)
+    // Exemplo: 25 itens / 12 por página = 2,08 → 3 páginas
+    const totalPaginas = Math.ceil(lista.length / ITENS_POR_PAGINA);
+
+    // Segurança: se a página atual ficou maior que o total, volta para a última
+    if (paginaAtual > totalPaginas) {
+        paginaAtual = totalPaginas;
+    }
+
+    // Calcula onde a fatia da página atual começa e termina no array
+    // Página 1 → de 0 a 12 | Página 2 → de 12 a 24 | ...
+    const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
+    const fim = inicio + ITENS_POR_PAGINA;
+
+    // Recorta só os itens da página atual
+    const itensDaPagina = lista.slice(inicio, fim);
+
+    // Para cada item da fatia, cria um card e adiciona na tela
+    itensDaPagina.forEach(item => {
         criarCard(item);
     });
+
+    // Monta os botões de paginação (só se tiver mais de uma página)
+    renderizarPaginacao(totalPaginas);
+
+}
+
+
+// ============================================================
+// RENDERIZAR PAGINAÇÃO — Monta a barra de páginas do Bootstrap
+// ============================================================
+// Mostra: Anterior | 1 ... 4 5 [6] 7 8 ... 125 | Próxima
+// Para não criar 125 botões, mostra só as páginas perto da atual
+// (duas para cada lado), além da primeira e da última.
+//
+// Parâmetro:
+//   totalPaginas → quantas páginas de cards existem no total
+function renderizarPaginacao(totalPaginas) {
+
+    const paginacao = document.getElementById("paginacao");
+    if (!paginacao) return;
+
+    // Com apenas uma página não precisa de barra de paginação
+    if (totalPaginas <= 1) return;
+
+    // Botão "Anterior" (desativado na primeira página)
+    paginacao.appendChild(criarItemPaginacao("Anterior", paginaAtual - 1, paginaAtual === 1, false));
+
+    // Guarda o último número desenhado, para saber se precisa colocar "..."
+    let ultimoDesenhado = 0;
+
+    for (let numero = 1; numero <= totalPaginas; numero++) {
+
+        // Só desenha: a primeira, a última e as vizinhas da página atual
+        const ehPrimeira = numero === 1;
+        const ehUltima = numero === totalPaginas;
+        const ehVizinha = Math.abs(numero - paginaAtual) <= 2;
+
+        if (ehPrimeira || ehUltima || ehVizinha) {
+
+            // Se pulou algum número desde o último desenhado, coloca reticências
+            if (numero - ultimoDesenhado > 1) {
+                const reticencias = document.createElement("li");
+                reticencias.className = "page-item disabled";
+                reticencias.innerHTML = '<span class="page-link">…</span>';
+                paginacao.appendChild(reticencias);
+            }
+
+            // Botão numerado (destacado se for a página atual)
+            paginacao.appendChild(criarItemPaginacao(String(numero), numero, false, numero === paginaAtual));
+            ultimoDesenhado = numero;
+        }
+    }
+
+    // Botão "Próxima" (desativado na última página)
+    paginacao.appendChild(criarItemPaginacao("Próxima", paginaAtual + 1, paginaAtual === totalPaginas, false));
+
+}
+
+
+// ============================================================
+// CRIAR ITEM DE PAGINAÇÃO — Monta um único botão da barra
+// ============================================================
+// Parâmetros:
+//   texto → o que aparece no botão ("Anterior", "3", "Próxima")
+//   pagina → para qual página o botão leva ao ser clicado
+//   desativado → true deixa o botão cinza e sem clique
+//   ativo → true destaca o botão (indica a página atual)
+function criarItemPaginacao(texto, pagina, desativado, ativo) {
+
+    // <li> é o item da lista; as classes do Bootstrap definem o visual
+    const item = document.createElement("li");
+    item.className = "page-item";
+    if (desativado) item.classList.add("disabled");
+    if (ativo) item.classList.add("active");
+
+    // <button> com a classe page-link (estilo de botão de paginação)
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "page-link";
+    botao.textContent = texto;
+
+    // Ao clicar: troca a página, redesenha os cards e volta para o topo
+    botao.addEventListener("click", () => {
+        paginaAtual = pagina;
+        renderizarCatalogo(dadosFiltrados);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    item.appendChild(botao);
+    return item;
 
 }
 
