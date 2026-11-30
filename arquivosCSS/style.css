@@ -1,0 +1,78 @@
+/* ==========================================================================
+   style.css - Estilos Customizados do Projeto Hogwarts
+   Separados do HTML para atender ao requisito de organização RNF03
+   ========================================================================== */
+
+/* ==========================================
+   Placeholders Visuais (Página Inicial)
+   ========================================== */
+.bd-placeholder-img {
+  font-size: 1.125rem;
+  text-anchor: middle;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+@media (min-width: 768px) {
+  .bd-placeholder-img-lg {
+    font-size: 3.5rem;
+  }
+}
+
+/* ==========================================
+   Estilos do Carrossel (Página Inicial)
+   ========================================== */
+.carousel {
+  margin-bottom: 4rem;
+}
+
+.carousel-caption {
+  bottom: 3.5rem;
+  z-index: 10;
+}
+
+.carousel-item {
+  height: 32rem;
+  background-color: #121212;
+}
+
+.carousel-item img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  filter: brightness(0.5);
+}
+
+/* ==========================================
+   Seções de Marketing e Destaques (Main.html)
+   ========================================== */
+.marketing .col-lg-4 {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.marketing .col-lg-4 p {
+  margin-right: .75rem;
+  margin-left: .75rem;
+}
+
+.featurette-divider {
+  margin: 5rem 0;
+}
+
+.featurette-heading {
+  letter-spacing: -.05rem;
+}
+
+/* ==========================================
+   Cards e Catálogo Geral (Todas as páginas de recursos)
+   ========================================== */
+.card-img-top {
+  object-fit: cover;
+  height: 220px;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
