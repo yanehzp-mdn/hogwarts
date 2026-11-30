@@ -76,4 +76,6 @@ hogwarts/
    ```bash
    git clone https://github.com/yanehzp-mdn/hogwarts.git
    ```
-2. Abra o arquivo `arquivosHTML/Main.html` no seu navegador (diretamente ou via extensão como o *Live Server* do VS Code).
+2. Abra o projeto no **VS Code**.
+3. Clique com o botão direito no arquivo `arquivosHTML/Main.html` e selecione **"Open with Live Server"** (ou abra diretamente no navegador).
+4. Navegue pelos itens do menu (**Personagens**, **Feitiços**, **Poções**, etc.) para consultar a API em tempo real com suporte a cache local.
